@@ -25,3 +25,14 @@ test("foldVariants keeps the cheapest, then the longest listed, under an existin
   assert.deepEqual(foldVariants([a, c]).map((p) => p.listedUntil), ["2026-12-24"]);
   assert.deepEqual(foldVariants([a, c], () => "nl-old").map((p) => p.shopProductId), ["nl-old"]);
 });
+
+test("keepListed: a cheaper row stays, an equal one only when listed as long", async () => {
+  const { keepListed } = await import("./etilbudsavis");
+  const nov = (price: number) => ({ price, listedUntil: "2026-12-08" });
+  const dec = (price: number) => ({ price, listedUntil: "2027-01-05" });
+  assert.equal(keepListed(nov(59.99), dec(64.99)), true); // cheaper: stays, the offer takes over when it ends
+  assert.equal(keepListed(nov(64.99), dec(64.99)), false); // as cheap but ends sooner: the longer offer wins
+  assert.equal(keepListed(dec(64.99), nov(64.99)), true); // as cheap and listed longer: stays
+  assert.equal(keepListed(nov(69.99), dec(64.99)), false); // dearer: replaced
+  assert.equal(keepListed({ price: 30, multiBuy: { quantity: 2, price: 50 }, listedUntil: "2026-12-08" }, dec(26)), true); // deal rate 25
+});

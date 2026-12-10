@@ -2069,3 +2069,23 @@ instead of the earlier one. Two causes, both fixed in `src/matching/carry-over.t
   as fleggaard #..., decided in review": Coca-Cola PET, Albani Blålys, Jacobsen Christmas Ale, Tuborg Classic/Guld/Rød,
   Domestos, Carlsberg Nordlyst, Harboe, Ramlösa (all the same product already; prices equal or within 4 %). A second
   dry run finds none left.
+
+### December newsletter gap: offers left to a cheaper row that then ended (2026-12-10, Data & newsletters chat)
+- **What happened:** on 7 Dec the nightly import took Fleggaard "Den store finale" (obDmgH5B, to 5 Jan) and Calle's two
+  new issues, but left 184 and 163 of their offers to "a cheaper row from another issue". Those were November rows,
+  mostly at the *same* price, ending 8 Dec. The December offers were never saved, and from 9 Dec ~350 offers were
+  missing. `check:data` failed: "Fleggaard: 1115 offers ended in the past 30 days and only 430 are still listed".
+- **Fix (`src/flyers/etilbudsavis.ts`, test in `etilbudsavis.test.ts`):**
+  - `keepListed`: a still-listed row from another issue stays only when it is cheaper (deal rate counts), or as cheap
+    and listed at least as long. Before, a tie always kept the old row, which caused most of the drops. A cheaper PDF
+    price is still never overwritten while it is listed.
+  - A cheaper row that ends sooner still wins for now, so the nightly `--new` step now also checks
+    `endedSinceLastImport`: offers of the shop whose `listed_until` passed since its last successful import. If there
+    are any, it imports every current issue again, not just new ones, so the held-back offer takes over the night
+    after the cheaper row ends. That costs one full name split per shop (~$0.30), about twice a month per shop, under the
+    $3 cap. Rows an import retires end the day before it runs, so they don't trigger a refresh.
+- **Re-imported by hand 2026-12-10 (user approved up to $0.80; spent $0.60):** Fleggaard all 5 issues ($0.30 split,
+  696 products, 2 left to the October wine PDF at the same price and listed longer), Calle all 3 ($0.18, 452), then
+  `match:new` ($0.12 for the dry run; the real run reused the cache: 9 links, 1 carry-over, 19 new products). Listed now:
+  Fleggaard 757 (was 430), Calle 452. `check:data` passes. The model's new name split renamed a few offers, so 12 old
+  rows were retired as "no longer in this issue" and came back under the new names.

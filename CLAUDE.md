@@ -29,7 +29,7 @@ after 8 unattended nightly runs; Phase 2 (matching) is largely done.
   Every current issue, web-only ones included, can be read as structured offers from eTilbudsavis
   (`flyer:etilbudsavis`, decided 2026-11-19: Fleggaard allows newsletter use); PDF issues by hand
   (`data/newsletters/`, git-ignored) remain the fallback and the only source of Calle's coupon offers.
-  Current issues are valid until 2026-11-24. A new issue only appears once the old one expires, so
+  Current issues run until 2027-01-05 (several overlapping issues per shop). A new issue may only appear once the old one expires, so
   expect a gap of up to a night with no Fleggaard/Calle prices until the nightly import picks it up. Some
   Calle offers are coupon prices ("KUPONTILBUD") - always shown with a "Kuponpris" badge. Poetzsch, BorderShop (Puttgarden and Rostock) and Scandinavian Park scraped nightly on GitHub Actions
   (`.github/workflows/scrape.yml`: scrape -> EAN matching -> `match:new` for new products;
@@ -117,7 +117,9 @@ after 8 unattended nightly runs; Phase 2 (matching) is largely done.
   across issues, never overwrites a cheaper PDF price). The API has no coupon flag (Calle KUPONTILBUD) and no
   category; Claude splits combined headings into product names. Then run `npm run match:new`.
   Nightly: `flyer:etilbudsavis -- --new` (own `newsletters` job before `match-new`) makes one catalogue request
-  per shop and imports only issues not seen before (noted on `scrape_runs`); estimated name-split cost over
+  per shop and imports issues not seen before (noted on `scrape_runs`); when offers ended since the last import
+  it re-imports every current issue, so an offer held back by a cheaper row takes over when that row ends (a cheaper
+  row stays; at equal price the longer-listed wins); estimated name-split cost over
   $3 fails the job without importing. Offers changed inside an already-imported issue are not picked up.
 - `src/catalog/` – website data: `data.ts` (cached reads with the publishable key: search,
   packs for a basket, shops), `ranking.ts` (search scoring; bestsellers in `common-items.ts`),

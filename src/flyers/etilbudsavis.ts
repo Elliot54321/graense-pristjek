@@ -274,6 +274,17 @@ async function splitHeadings(offers: TjekOffer[], dryRun: boolean) {
 const effective = (p: { price: number; multiBuy?: { quantity: number; price: number } | null }) =>
   p.multiBuy ? Math.min(p.price, p.multiBuy.price / p.multiBuy.quantity) : p.price;
 
+type Priced = { price: number; multiBuy?: { quantity: number; price: number } | null; listedUntil?: string | null };
+/**
+ * Whether a still-listed row from another issue stays instead of this offer: when it's cheaper
+ * (it may end sooner - the nightly refresh lets the offer take over then), or as cheap and listed
+ * at least as long. A cheaper PDF price is never overwritten while it's listed.
+ */
+export function keepListed(listed: Priced, offer: Priced): boolean {
+  const [a, b] = [effective(listed), effective(offer)];
+  return a < b || (a === b && (listed.listedUntil ?? "") >= (offer.listedUntil ?? ""));
+}
+
 /**
  * The same offer worded slightly differently in two issues ("Cuvee" / "Cuvée", "Mutti ... 400 g."
  * / "400 g", a garbled "ÃN/2" for "ÀN/2") gets a different productKey, so it would be two rows
@@ -352,6 +363,32 @@ export function estimateSplitCost(offers: number): number {
   return costUsd(SPLIT_MODEL, batches * 500 + offers * 45, offers * 60);
 }
 
+/**
+ * Offers of this shop that ended (listed_until passed) since the start day of its last successful
+ * newsletter import. Rows retired by an import end the day before it, so they don't count.
+ */
+async function endedSinceLastImport(db: ReturnType<typeof adminClient>, shop: string, asOf: string): Promise<number> {
+  const { data: run, error } = await db
+    .from("scrape_runs")
+    .select("started_at")
+    .eq("shop_id", shop)
+    .neq("status", "failed")
+    .like("notes", `%${ISSUES_NOTE}%`)
+    .order("started_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  if (error) throw error;
+  if (!run) return 0;
+  const { count, error: countError } = await db
+    .from("shop_products")
+    .select("id", { count: "exact", head: true })
+    .eq("shop_id", shop)
+    .gte("listed_until", run.started_at.slice(0, 10))
+    .lt("listed_until", asOf);
+  if (countError) throw countError;
+  return count ?? 0;
+}
+
 interface Options {
   dryRun: boolean;
   skip: Set<string>;
@@ -406,15 +443,20 @@ async function importShop(shop: string, options: Options) {
   let catalogs = (await currentCatalogs(DEALERS[shop])).filter((c) => !skip.has(c.id));
   if (onlyNew) {
     const seen = await importedIssues(db, shop);
-    const fresh = catalogs.filter(
-      (c) => pretendNew.has(c.id) || (!seen.has(c.id) && asOf > NIGHTLY_AFTER && lastDay(c.run_till) > NIGHTLY_AFTER),
-    );
-    if (!fresh.length) {
+    const eligible = catalogs.filter((c) => pretendNew.has(c.id) || (asOf > NIGHTLY_AFTER && lastDay(c.run_till) > NIGHTLY_AFTER));
+    const fresh = eligible.filter((c) => pretendNew.has(c.id) || !seen.has(c.id));
+    // An offer left to a cheaper row from another issue isn't saved; when that row ends, the
+    // offer must take over. So whenever rows ended since the last import, every current issue
+    // is imported again (the cheaper-row check then no longer sees the ended row).
+    const ended = await endedSinceLastImport(db, shop, asOf);
+    if (!fresh.length && !ended) {
       console.log(`${shop}: no new issue (${catalogs.length} current: ${catalogs.map((c) => c.id).join(", ")})`);
       return;
     }
-    console.log(`${shop}: new issue(s) ${fresh.map((c) => `${c.id} "${c.label.trim()}"`).join(", ")}`);
-    catalogs = fresh;
+    if (fresh.length) console.log(`${shop}: new issue(s) ${fresh.map((c) => `${c.id} "${c.label.trim()}"`).join(", ")}`);
+    if (ended) console.log(`${shop}: ${ended} offers ended since the last import - importing every current issue again`);
+    catalogs = ended ? eligible : fresh;
+    if (!catalogs.length) return console.log(`${shop}: no current issue to import`);
   }
 
   const issues: { catalog: TjekCatalog; issue: string; until: string; offers: TjekOffer[] }[] = [];
@@ -458,13 +500,13 @@ async function importShop(shop: string, options: Options) {
 
   // Never overwrite a cheaper row still listed from another issue (e.g. the PDF import).
   const ours = new Set(issues.map((i) => i.issue));
-  type Listed = { id: number; shop_product_id: string; name: string; source_issue: string | null; content_amount: number | null; content_unit: string | null };
+  type Listed = { id: number; shop_product_id: string; name: string; listed_until: string; source_issue: string | null; content_amount: number | null; content_unit: string | null };
   type ListedRow = Omit<Listed, "source_issue"> & { shop_product_sources: Source | Source[] | null };
   const listed: Listed[] = (
     await fetchAll<ListedRow>((f, t) =>
       db
         .from("shop_products")
-        .select(`id, shop_product_id, name, content_amount, content_unit, ${SOURCES}(source_issue)`)
+        .select(`id, shop_product_id, name, listed_until, content_amount, content_unit, ${SOURCES}(source_issue)`)
         .eq("shop_id", shop)
         .gte("listed_until", today)
         .order("id")
@@ -504,10 +546,10 @@ async function importShop(shop: string, options: Options) {
   for (const r of others) {
     const old = latest.get(r.id);
     const mine = byKey.get(r.shop_product_id)!;
-    if (old && effective(old) <= effective(mine)) {
+    if (old && keepListed({ ...old, listedUntil: r.listed_until }, mine)) {
       byKey.delete(r.shop_product_id);
       kept++;
-      console.log(`  keep ${r.source_issue}: ${r.name} (${effective(old)} <= ${effective(mine)})`);
+      console.log(`  keep ${r.source_issue} to ${r.listed_until}: ${r.name} (${effective(old)} <= ${effective(mine)})`);
     } else console.log(`  cheaper here than ${r.source_issue}: ${r.name} (${old ? effective(old) : "?"} -> ${effective(mine)})`);
   }
   const products = [...byKey.values()];
