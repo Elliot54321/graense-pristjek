@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 import { after, connection } from "next/server";
 import { Suspense } from "react";
 import { getShops, searchFamilies } from "@/catalog/data";
@@ -50,18 +51,16 @@ async function Search({ searchParams }: { searchParams: PageProps<"/sog">["searc
   const params = await searchParams;
   const raw = params.q;
   const query = (Array.isArray(raw) ? raw[0] : raw)?.trim() ?? "";
+  // An empty search (no q, or only spaces) has nothing to show: back to the front page.
+  if (!query) redirect("/");
   const sort = parseSort(Array.isArray(params.sorter) ? params.sorter[0] : params.sorter) ?? DEFAULT_SORT;
   return (
     <>
       <SearchBar query={query} />
       <CategoryRow />
-      {query ? (
-        <Suspense fallback={<p className="mt-8 text-zinc-500">Søger…</p>}>
-          <Results query={query} sort={sort} />
-        </Suspense>
-      ) : (
-        <Examples title="Skriv hvad du leder efter – eller prøv" />
-      )}
+      <Suspense fallback={<p className="mt-8 text-zinc-500">Søger…</p>}>
+        <Results query={query} sort={sort} />
+      </Suspense>
     </>
   );
 }

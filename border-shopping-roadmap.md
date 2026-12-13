@@ -2089,3 +2089,10 @@ instead of the earlier one. Two causes, both fixed in `src/matching/carry-over.t
   `match:new` ($0.12 for the dry run; the real run reused the cache: 9 links, 1 carry-over, 19 new products). Listed now:
   Fleggaard 757 (was 430), Calle 452. `check:data` passes. The model's new name split renamed a few offers, so 12 old
   rows were retired as "no longer in this issue" and came back under the new names.
+
+- **Empty search goes to the front page (2026-12-13, UI chat):** `/sog` with no `q` or only spaces redirects to "/"
+  (in `src/app/sog/page.tsx`; with partial prerendering the redirect comes inside the streamed page, so the status is
+  200 + a client redirect, with a meta refresh as no-JS fallback - not an HTTP 307). The one `SearchBox` (front page,
+  category pages, results) is now a client component: a blank submit clears the spaces and goes to "/", or does
+  nothing on "/" itself (focus stays in the field). The old "Skriv hvad du leder efter" examples on an empty `/sog` are
+  gone. Checked at 375 px: `/sog?q=%20%20`, blank submit from `/sog?q=cola` and `/kategori/vin`, and on "/".

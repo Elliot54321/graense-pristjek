@@ -1,9 +1,30 @@
-import { ArrowRight, Search } from "lucide-react";
+"use client";
 
-/** The pill-shaped search field used in the hero (a plain GET form, works without JavaScript). */
+import { ArrowRight, Search } from "lucide-react";
+import { usePathname, useRouter } from "next/navigation";
+
+/**
+ * The pill-shaped search field (front page, category pages, search results). A plain GET form
+ * to /sog, so it works without JavaScript. An empty search (nothing or only spaces) goes to the
+ * front page instead of an empty results page - or does nothing when already there; /sog itself
+ * redirects an empty q to "/" for the no-JavaScript case.
+ */
 export function SearchBox({ query }: { query: string }) {
+  const router = useRouter();
+  const pathname = usePathname();
   return (
-    <form action="/sog" role="search" className="flex items-center gap-2 rounded-full bg-white p-1.5 pl-4 text-zinc-900 shadow-sm">
+    <form
+      action="/sog"
+      role="search"
+      onSubmit={(e) => {
+        const input = e.currentTarget.elements.namedItem("q") as HTMLInputElement;
+        if (input.value.trim()) return;
+        e.preventDefault();
+        input.value = "";
+        if (pathname !== "/") router.push("/");
+      }}
+      className="flex items-center gap-2 rounded-full bg-white p-1.5 pl-4 text-zinc-900 shadow-sm"
+    >
       <Search aria-hidden className="h-5 w-5 shrink-0 text-zinc-500" />
       <input
         name="q"
