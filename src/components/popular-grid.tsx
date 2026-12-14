@@ -1,4 +1,5 @@
 import type { FamilyResult, Shop } from "@/catalog/types";
+import { CARD_GRID } from "./card-grid";
 import { PopularCard } from "./popular-card";
 import { PopularMore } from "./popular-more";
 
@@ -13,7 +14,7 @@ export function PopularGrid({ families, shops }: { families: FamilyResult[]; sho
     <section className="mt-8 sm:mt-12">
       <h2 className="text-2xl font-bold tracking-tight">Populære varer</h2>
       <p className="mt-1 text-sm text-zinc-600">Det køber de fleste ved grænsen – vælg selv størrelse og emballage.</p>
-      <ul className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+      <ul className={`mt-4 ${CARD_GRID}`}>
         {families.map((f) => (
           <PopularCard key={f.id} family={f} shops={shops} />
         ))}

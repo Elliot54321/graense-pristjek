@@ -3,7 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import { DEFAULT_SORT, type SortId } from "@/catalog/sort";
 import type { FamilyResult, ResultPage, Shop } from "@/catalog/types";
-import { FamilyCard, RESULT_GRID } from "./family-list";
+import { CARD_GRID } from "./card-grid";
+import { PopularCard } from "./popular-card";
 
 /** Where the next pages come from: a search or a category. */
 export type ResultSource = { q: string } | { kategori: string; under?: string };
@@ -30,7 +31,6 @@ export function FamilyMore({ source, sort = DEFAULT_SORT, shops, page: reportPag
   // The page being fetched ahead, by where it starts. Re-used by the press, so nothing loads twice.
   const ahead = useRef<{ from: number; result: Promise<ResultPage> } | null>(null);
   const busy = useRef(false);
-  const shopById = new Map(shops.map((s) => [s.id, s]));
 
   const prefetch = (from: number) => {
     if (ahead.current?.from !== from) {
@@ -81,9 +81,9 @@ export function FamilyMore({ source, sort = DEFAULT_SORT, shops, page: reportPag
   return (
     <>
       {families.length > 0 && (
-        <ul className={`mt-4 ${RESULT_GRID}`}>
+        <ul className={`mt-3 ${CARD_GRID}`}>
           {families.map((f) => (
-            <FamilyCard key={f.id} family={f} shops={shopById} page={reportPage} showSaving={sort === "forskel"} />
+            <PopularCard key={f.id} family={f} shops={shops} page={reportPage} showSaving={sort === "forskel"} />
           ))}
         </ul>
       )}
@@ -93,7 +93,7 @@ export function FamilyMore({ source, sort = DEFAULT_SORT, shops, page: reportPag
           type="button"
           onClick={loadMore}
           disabled={state === "loading"}
-          className="mx-auto mt-4 flex min-h-11 w-full max-w-md cursor-pointer items-center justify-center rounded-lg border border-zinc-300 text-sm font-medium transition-colors hover:border-emerald-600 hover:bg-emerald-100 hover:text-emerald-900 disabled:opacity-60"
+          className="mx-auto mt-4 flex min-h-11 w-full max-w-md cursor-pointer items-center justify-center rounded-lg border border-zinc-300 text-sm font-medium transition-colors hover:border-brand hover:bg-brand-soft hover:text-brand-dark disabled:opacity-60"
         >
           {state === "loading" ? "Henter…" : "Vis flere resultater"}
         </button>

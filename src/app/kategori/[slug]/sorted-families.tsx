@@ -4,7 +4,7 @@ import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { DEFAULT_SORT, parseSort, type SortId } from "@/catalog/sort";
 import type { ResultPage, Shop } from "@/catalog/types";
-import { FamilyList } from "@/components/family-list";
+import { FamilyList } from "@/components/result-list";
 import type { ResultSource } from "@/components/family-more";
 import { SortSelect } from "@/components/sort-select";
 

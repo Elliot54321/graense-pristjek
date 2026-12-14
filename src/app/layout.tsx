@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Archivo, Geist, Geist_Mono } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { BasketLink } from "@/components/basket-link";
 import { Freshness } from "@/components/freshness";
+import { ListBar } from "@/components/list-bar";
 import { MobileMenu, SiteNav } from "@/components/site-nav";
 import { visibleCategories } from "@/components/visible-categories";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
@@ -12,6 +13,12 @@ import "./globals.css";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
+  subsets: ["latin"],
+});
+
+// Headings, prices and the logo (a variable font: every weight in one file).
+const archivo = Archivo({
+  variable: "--font-archivo",
   subsets: ["latin"],
 });
 
@@ -35,14 +42,15 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   // For the "Kategorier" menus; cached for an hour like the category pages (categoryCounts).
   const categories = await visibleCategories();
   return (
-    <html lang="da" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
+    <html lang="da" className={`${geistSans.variable} ${geistMono.variable} ${archivo.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col font-sans">
-        <header className="sticky top-0 z-10 border-b border-zinc-200 bg-white/95 backdrop-blur dark:border-zinc-800 dark:bg-black/90">
+        {/* Road-sign blue with the logo's "grænsen" in signal yellow (design "Vejskilt"). */}
+        <header className="sticky top-0 z-10 bg-brand text-white">
           <div className="relative mx-auto flex w-full max-w-6xl items-center justify-between gap-3 px-4 py-3">
             {/* One word like the domain, but two-toned so "Pris" and "grænsen" read apart. */}
-            <Link href="/" aria-label={SITE_NAME} className="text-2xl font-bold tracking-tight sm:text-3xl">
+            <Link href="/" aria-label={SITE_NAME} className="font-display text-2xl font-extrabold tracking-tight sm:text-3xl">
               <span aria-hidden>
-                Pris<span className="text-emerald-600">grænsen</span>
+                Pris<span className="text-signal">grænsen</span>
               </span>
             </Link>
             <SiteNav categories={categories} />
@@ -54,11 +62,11 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         </header>
         <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col px-4 pt-6 pb-5 sm:pt-8">{children}</div>
         {/* Full-width band; inside, the price info and the page links share the width on wider screens. */}
-        <footer className="mt-10 border-t border-zinc-200 bg-zinc-50">
+        <footer className="mt-10 border-t border-zinc-200 bg-white">
           <div className="mx-auto grid w-full max-w-6xl gap-6 px-4 py-8 text-sm text-zinc-600 md:grid-cols-[2fr_1fr]">
             <div>
-              <p className="text-base font-bold tracking-tight text-zinc-900">
-                Pris<span className="text-emerald-600">grænsen</span>
+              <p className="font-display text-base font-extrabold tracking-tight text-brand">
+                Pris<span className="text-brand-dark">grænsen</span>
               </p>
               <p className="mt-2">
                 Sammenligner priserne hos Fleggaard, Calle, Poetzsch, Scandinavian Park og BorderShop, så du kan se, hvor
@@ -90,6 +98,8 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
             </nav>
           </div>
         </footer>
+        {/* The shopping list at the bottom of the screen once it has items (not on the list itself). */}
+        <ListBar />
         {/* Cookie-free page-view counts (Vercel Web Analytics); no consent banner needed. */}
         <Analytics />
       </body>

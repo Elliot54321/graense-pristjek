@@ -30,7 +30,7 @@ export function Chips({ categorySlug, categoryLabel, subs, current, query = "" }
                 className={`flex min-h-10 items-center whitespace-nowrap rounded-full border px-4 text-sm font-medium transition-colors ${
                   active
                     ? "border-zinc-700 bg-zinc-700 text-white"
-                    : "border-zinc-300 bg-white hover:border-emerald-600 hover:bg-emerald-100 hover:text-emerald-900"
+                    : "border-zinc-300 bg-white hover:border-brand hover:bg-brand-soft hover:text-brand-dark"
                 }`}
               >
                 {s.label}

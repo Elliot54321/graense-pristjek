@@ -2,9 +2,10 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { FamilyResult, Shop } from "@/catalog/types";
+import { CARD_GRID } from "./card-grid";
 import { PopularCard } from "./popular-card";
 
-const GRID = "mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4";
+const GRID = `mt-3 ${CARD_GRID}`;
 
 const fetchPage = async (page: number): Promise<FamilyResult[]> => {
   const res = await fetch(`/api/popular?side=${page}`);
@@ -86,7 +87,7 @@ export function PopularMore({ shops, startPage = 1 }: { shops: Shop[]; startPage
           type="button"
           onClick={loadMore}
           disabled={state === "loading"}
-          className="mx-auto mt-4 flex min-h-11 w-full max-w-md cursor-pointer items-center justify-center rounded-lg border border-zinc-300 text-sm font-medium transition-colors hover:border-emerald-600 hover:bg-emerald-100 hover:text-emerald-900 disabled:opacity-60"
+          className="mx-auto mt-4 flex min-h-11 w-full max-w-md cursor-pointer items-center justify-center rounded-lg border border-zinc-300 text-sm font-medium transition-colors hover:border-brand hover:bg-brand-soft hover:text-brand-dark disabled:opacity-60"
         >
           {state === "loading" ? "Henter…" : "Vis flere varer"}
         </button>

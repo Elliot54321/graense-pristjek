@@ -9,7 +9,8 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --background: #ffffff;
+  /* A light blue-grey page with white cards (design direction "Vejskilt", 2026-12-13). */
+  --background: #f3f5f8;
   --foreground: #171717;
   /* Light form controls and scrollbars even when the device is in dark mode. */
   color-scheme: light;
@@ -20,6 +21,14 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  /* Headings, prices and the logo. */
+  --font-display: var(--font-archivo);
+  /* "Vejskilt": road-sign blue with a signal-yellow accent for savings and the list count. */
+  --color-brand: #0b3d91;
+  --color-brand-dark: #072a66;
+  --color-brand-soft: #e6ecf7;
+  --color-signal: #ffc72c;
+  --color-signal-dark: #f0b400;
 }
 
 body {

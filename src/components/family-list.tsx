@@ -2,60 +2,11 @@ import { dealPerPiece, effectivePrice } from "@/catalog/compare";
 import type { DisplayPer, FamilyResult, Offer, Pack, Shop, Unit } from "@/catalog/types";
 import { AddToBasket } from "@/components/add-to-basket";
 import { cheapestListItem } from "@/components/list-item";
-import { CouponBadge, COUPON_NOTE, MultiBuyBadge, OfferBadge } from "@/components/badges";
+import { CouponBadge, MultiBuyBadge, OfferBadge } from "@/components/badges";
 import { ReportLink } from "@/components/report-link";
 import { ZoomablePhoto } from "@/components/zoomable-photo";
 import { ChevronDown } from "lucide-react";
 import { kr, krRound, smallUnitWords, perUnit as shownPerUnit, pieceWords } from "@/lib/format";
-import { DEFAULT_SORT, type SortId } from "@/catalog/sort";
-import { FamilyMore, type ResultSource } from "./family-more";
-
-/** The two-column result grid; each card spans three rows through a subgrid (see FamilyCard). */
-export const RESULT_GRID = "grid gap-x-4 gap-y-4 lg:grid-cols-2";
-
-/**
- * The first page of search or category results, then "Vis flere resultater" for the rest
- * (FamilyMore). page: where "Fejl?" returns to.
- */
-export function FamilyList({
-  families,
-  shops,
-  page,
-  source,
-  sort = DEFAULT_SORT,
-  next,
-}: {
-  families: FamilyResult[];
-  shops: Shop[];
-  page: string;
-  source: ResultSource;
-  /** The order the families come in ("Vis flere" fetches the rest in the same one). */
-  sort?: SortId;
-  /** Where the second page starts; null when this page held everything. */
-  next: number | null;
-}) {
-  const shopById = new Map(shops.map((s) => [s.id, s]));
-  const hasCoupon = families.some((f) => f.packs.some((p) => p.offers.some((o) => o.coupon)));
-  return (
-    <>
-      <ul className={`mt-6 ${RESULT_GRID}`}>
-        {families.map((f) => (
-          <FamilyCard key={f.id} family={f} shops={shopById} page={page} showSaving={sort === "forskel"} />
-        ))}
-      </ul>
-      {/* Keyed by the search/category and order: moving from Øl to Vin, or to another order, starts a fresh list. */}
-      <FamilyMore
-        key={`${JSON.stringify(source)} ${sort}`}
-        source={source}
-        sort={sort}
-        shops={shops}
-        page={page}
-        next={next}
-      />
-      {hasCoupon && <p className="mt-4 text-xs text-zinc-500">{COUPON_NOTE}</p>}
-    </>
-  );
-}
 
 /** Short shop name for price rows ("BorderShop Puttgarden"); where the store is lives on /om and the basket. */
 const shopName = (shops: Map<string, Shop>, id: string) => shops.get(id)?.name ?? id;
@@ -90,20 +41,20 @@ export function FamilyCard({
     // Subgrid: the card's three parts (header, pack, variants) share rows with its neighbour, so the
     // variants buttons sit at the same height; opening one only grows the last row. gap-y-0: the
     // parts are spaced by their own margins, not the list's gap.
-    <li className="row-span-3 grid min-w-0 grid-rows-subgrid gap-y-0 rounded-xl border border-zinc-200 bg-zinc-100 p-4 dark:border-zinc-800">
+    <li className="row-span-3 grid min-w-0 grid-rows-subgrid gap-y-0 rounded-xl border border-zinc-200 bg-white p-4">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <h2 className="text-lg font-semibold leading-snug">{family.name}</h2>
           {family.best && (
             <p className="mt-0.5 text-sm text-zinc-700 dark:text-zinc-300">
-              Billigst <strong className="text-emerald-700 dark:text-emerald-400">{perUnitText(family.best.pricePerUnit, family.best.unit, family)}</strong>{" "}
+              Billigst <strong className="text-brand">{perUnitText(family.best.pricePerUnit, family.best.unit, family)}</strong>{" "}
               hos {shopName(shops, family.best.shopId)}
               {family.best.deal && <span className="text-zinc-500"> ved {family.best.deal.quantity} stk.</span>}
               {family.best.coupon && <CouponBadge />}
             </p>
           )}
           {showSaving && family.saving && (
-            <p className="mt-0.5 text-sm font-medium text-emerald-800 dark:text-emerald-300">
+            <p className="mt-0.5 text-sm font-medium text-brand-dark">
               {/* Whole kroner reads calmer; small savings keep their øre so they never show as "0 kr.". */}
               Spar {family.saving.kr >= 10 ? krRound(family.saving.kr) : kr(family.saving.kr)} kr. ift. {shopName(shops, family.saving.vsShop)}
             </p>
@@ -119,7 +70,7 @@ export function FamilyCard({
         <details open={openVariants} className="group/sizes mt-1 min-w-0 self-start">
           {/* A preview, not just a label: photos and pack sizes show there's more to see.
               min-w-0 on the card and here lets the one-line size summary shrink instead of widening the page. */}
-          <summary className="flex min-h-[3.875rem] cursor-pointer list-none items-center gap-3 rounded-lg border border-zinc-300 bg-white p-2 pr-3 transition-colors hover:border-emerald-600 hover:bg-emerald-100 group-open/sizes:mb-1 [&::-webkit-details-marker]:hidden">
+          <summary className="flex min-h-[3.875rem] cursor-pointer list-none items-center gap-3 rounded-lg border border-zinc-300 bg-white p-2 pr-3 transition-colors hover:border-brand hover:bg-brand-soft group-open/sizes:mb-1 [&::-webkit-details-marker]:hidden">
             <VariantThumbs packs={others} />
             <span className="min-w-0 flex-1">
               <span className="block text-sm font-semibold">
@@ -229,7 +180,7 @@ function PackRow({ pack, shops, page, fallbackImage = null }: { pack: Pack; shop
                     {shopName(shops, o.shopId)}
                   </a>
                   <strong
-                    className={`shrink-0 tabular-nums ${Math.abs(effectivePrice(o) - low) < 0.005 ? "text-emerald-700 dark:text-emerald-400" : ""}`}
+                    className={`shrink-0 tabular-nums ${Math.abs(effectivePrice(o) - low) < 0.005 ? "text-brand" : ""}`}
                   >
                     {kr(effectivePrice(o))} kr.
                   </strong>

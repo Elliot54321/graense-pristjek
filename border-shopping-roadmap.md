@@ -2096,3 +2096,21 @@ instead of the earlier one. Two causes, both fixed in `src/matching/carry-over.t
   category pages, results) is now a client component: a blank submit clears the spaces and goes to "/", or does
   nothing on "/" itself (focus stays in the field). The old "Skriv hvad du leder efter" examples on an empty `/sog` are
   gone. Checked at 375 px: `/sog?q=%20%20`, blank submit from `/sog?q=cola` and `/kategori/vin`, and on "/".
+
+### New look, step 1: "Vejskilt" (2026-12-13, UI chat)
+
+- **Chosen by the user** from three mockups on a design canvas (claude.ai artifact "Prisgrænsen design directions"):
+  direction A, road-sign blue `#0b3d91` with a signal-yellow accent `#ffc72c`, Archivo (next/font) for headings and
+  prices, a light blue-grey page `#f3f5f8` with white cards, and the shopping list as a bar at the bottom.
+- **Built:** colour tokens in `globals.css` (`brand`, `brand-dark`, `brand-soft`, `signal`, `signal-dark`; font
+  `font-display`); blue header with a white "Indkøbsliste" button and a yellow item count; blue front-page hero with
+  "Butikkerne vi sammenligner" (from `AREAS` in trips.ts, wide screens only); one colour per shop
+  (`src/components/shop-chip.tsx`, our own colours, never logos); `ListBar` (`list-bar.tsx`: count only, no requests,
+  hidden on /liste); green buttons and hovers moved to blue.
+- **Search and category results now use the front page's cards** (`result-list.tsx`, `PopularCard` with `page` and
+  `showSaving`): "Vælg variant" opens the full result card (every pack, every shop's price, "Fejl?") in a sheet, so
+  nothing from the old list is lost; sorting, "Vis flere", coupon note and "Spar X kr." (short, full text on hover and
+  for screen readers) carry over. Shared grid in `card-grid.ts`.
+- **Not yet restyled:** /liste (still green "Billigst"), /guide, /om, /kontakt and the category tile colours.
+- Checked in a prod build at 375 px and 1280 px: front page, /sog?q=cola (Vælg variant sheet, sort "forskel"),
+  /kategori/vin (Vis flere), the list bar, /liste.

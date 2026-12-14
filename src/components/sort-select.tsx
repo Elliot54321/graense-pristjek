@@ -36,7 +36,7 @@ export function SortSelect({ value, busy = false }: { value: SortId; busy?: bool
         value={shown}
         onChange={(e) => change(e.target.value)}
         aria-busy={pending || busy}
-        className="min-h-10 max-w-[13rem] cursor-pointer rounded-md border border-zinc-300 bg-white px-2 text-sm font-medium hover:border-emerald-600"
+        className="min-h-10 max-w-[13rem] cursor-pointer rounded-md border border-zinc-300 bg-white px-2 text-sm font-medium hover:border-brand"
       >
         {SORTS.map((s) => (
           <option key={s.id} value={s.id}>

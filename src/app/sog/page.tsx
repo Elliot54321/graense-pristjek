@@ -5,7 +5,7 @@ import { Suspense } from "react";
 import { getShops, searchFamilies } from "@/catalog/data";
 import { DEFAULT_SORT, parseSort, type SortId } from "@/catalog/sort";
 import { CategoryRow } from "@/components/category-row";
-import { FamilyList } from "@/components/family-list";
+import { FamilyList } from "@/components/result-list";
 import { SearchBox } from "@/components/search-box";
 import { SortSelect } from "@/components/sort-select";
 import { logSearch } from "@/db/log";
@@ -41,7 +41,7 @@ export default function SearchPage(props: PageProps<"/sog">) {
 
 function SearchBar({ query }: { query: string }) {
   return (
-    <div className="rounded-2xl bg-zinc-800 p-3 sm:p-4">
+    <div className="rounded-2xl bg-brand p-3 sm:p-4">
       <SearchBox query={query} />
     </div>
   );
@@ -110,7 +110,7 @@ async function Results({ query, sort }: { query: string; sort: SortId }) {
       {suggestion && (
         <p className="mt-1 text-zinc-700">
           Mente du:{" "}
-          <a href={`/sog?q=${encodeURIComponent(suggestion)}`} className="font-semibold text-emerald-700 underline underline-offset-2 hover:text-emerald-800">
+          <a href={`/sog?q=${encodeURIComponent(suggestion)}`} className="font-semibold text-brand underline underline-offset-2 hover:text-brand-dark">
             {suggestion}
           </a>
           ?

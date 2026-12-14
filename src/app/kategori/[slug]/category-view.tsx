@@ -18,7 +18,7 @@ export function CategoryView({ params }: { params: Promise<{ slug: string; sub?:
   // The slugs are read inside Suspense, so the page shell (search box) shows instantly.
   return (
     <main>
-      <div className="rounded-2xl bg-zinc-800 p-3 sm:p-4">
+      <div className="rounded-2xl bg-brand p-3 sm:p-4">
         <SearchBox query="" />
       </div>
       <Suspense fallback={<div className="mt-6 h-20 sm:mt-8" />}>

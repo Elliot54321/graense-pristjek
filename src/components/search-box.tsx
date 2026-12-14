@@ -38,7 +38,7 @@ export function SearchBox({ query }: { query: string }) {
       <button
         type="submit"
         aria-label="Søg"
-        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-white hover:bg-emerald-700"
+        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-signal text-zinc-900 hover:bg-signal-dark"
       >
         <ArrowRight aria-hidden className="h-5 w-5" />
       </button>

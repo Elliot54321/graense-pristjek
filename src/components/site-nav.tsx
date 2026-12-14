@@ -43,7 +43,7 @@ export function SiteNav({ categories }: { categories: NavCategory[] }) {
           key={l.href}
           href={l.href}
           aria-current={pathname === l.href ? "page" : undefined}
-          className={`rounded-md px-3 py-2 text-sm font-medium hover:bg-zinc-100 ${pathname === l.href ? "bg-zinc-100" : "text-zinc-700"}`}
+          className={`rounded-md px-3 py-2 text-sm font-medium text-white hover:bg-white/15 ${pathname === l.href ? "bg-white/15" : ""}`}
         >
           {l.label}
         </Link>
@@ -101,8 +101,8 @@ function CategoryMenu({ categories }: { categories: NavCategory[] }) {
           if (open && Date.now() - hoverOpenedAt.current < 500) return;
           setOpenOn(open ? null : pathname);
         }}
-        className={`flex cursor-pointer items-center gap-1 rounded-md px-3 py-2 text-sm font-medium hover:bg-zinc-100 ${
-          open || pathname.startsWith("/kategori") ? "bg-zinc-100" : "text-zinc-700"
+        className={`flex cursor-pointer items-center gap-1 rounded-md px-3 py-2 text-sm font-medium text-white hover:bg-white/15 ${
+          open || pathname.startsWith("/kategori") ? "bg-white/15" : ""
         }`}
       >
         Kategorier
@@ -110,14 +110,14 @@ function CategoryMenu({ categories }: { categories: NavCategory[] }) {
       </button>
       {open && (
         // Positioned against the header's inner container, so it spans the page width.
-        <div id="category-menu" className="absolute inset-x-4 top-full z-20 rounded-b-xl border border-t-0 border-zinc-200 bg-white p-5 shadow-lg">
+        <div id="category-menu" className="absolute inset-x-4 top-full z-20 rounded-b-xl border border-t-0 border-zinc-200 bg-white p-5 text-zinc-900 shadow-lg">
           <ul className="grid grid-cols-4 gap-x-6 gap-y-6">
             {categories.map((c) => {
               const Icon = categoryIcon(c.icon);
               const style = categoryStyle(c.color);
               return (
                 <li key={c.slug}>
-                  <Link href={`/kategori/${c.slug}`} className="flex items-center gap-2 font-semibold hover:text-emerald-700">
+                  <Link href={`/kategori/${c.slug}`} className="flex items-center gap-2 font-semibold hover:text-brand">
                     <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${style.badge}`}>
                       <Icon aria-hidden className={`h-4 w-4 ${style.text}`} strokeWidth={2} />
                     </span>
@@ -128,7 +128,7 @@ function CategoryMenu({ categories }: { categories: NavCategory[] }) {
                       <li key={s.slug}>
                         <Link
                           href={`/kategori/${c.slug}/${s.slug}`}
-                          className="block py-1 text-sm text-zinc-600 hover:text-emerald-700 hover:underline underline-offset-2"
+                          className="block py-1 text-sm text-zinc-600 hover:text-brand hover:underline underline-offset-2"
                         >
                           {s.label}
                         </Link>
@@ -163,7 +163,7 @@ export function MobileMenu({ categories }: { categories: NavCategory[] }) {
         aria-expanded={open}
         aria-controls="mobile-menu"
         aria-label={open ? "Luk menu" : "Menu"}
-        className="flex h-10 w-10 items-center justify-center rounded-md border border-zinc-300"
+        className="flex h-10 w-10 items-center justify-center rounded-md border border-white/40 text-white hover:bg-white/15"
       >
         {open ? <X aria-hidden className="h-5 w-5" /> : <Menu aria-hidden className="h-5 w-5" />}
       </button>
@@ -172,7 +172,7 @@ export function MobileMenu({ categories }: { categories: NavCategory[] }) {
         <nav
           id="mobile-menu"
           aria-label="Hovedmenu"
-          className="absolute inset-x-0 top-full max-h-[calc(100dvh-4.5rem)] overflow-y-auto border-b border-zinc-200 bg-white px-4 pb-3 shadow-sm"
+          className="absolute inset-x-0 top-full max-h-[calc(100dvh-4.5rem)] overflow-y-auto border-b border-zinc-200 bg-white px-4 pb-3 text-zinc-900 shadow-sm"
         >
           <details className="group/cats" open={pathname.startsWith("/kategori")}>
             <summary className={`${row} cursor-pointer list-none justify-between border-t-0 [&::-webkit-details-marker]:hidden`}>
@@ -197,7 +197,7 @@ export function MobileMenu({ categories }: { categories: NavCategory[] }) {
                         <li>
                           <Link
                             href={`/kategori/${c.slug}`}
-                            className={`flex min-h-10 items-center text-sm font-medium ${pathname === `/kategori/${c.slug}` ? "text-emerald-700" : ""}`}
+                            className={`flex min-h-10 items-center text-sm font-medium ${pathname === `/kategori/${c.slug}` ? "text-brand" : ""}`}
                           >
                             Alle {c.label.toLowerCase()}
                           </Link>
@@ -209,7 +209,7 @@ export function MobileMenu({ categories }: { categories: NavCategory[] }) {
                               <Link
                                 href={href}
                                 aria-current={pathname === href ? "page" : undefined}
-                                className={`flex min-h-10 items-center text-sm ${pathname === href ? "font-medium text-emerald-700" : "text-zinc-700"}`}
+                                className={`flex min-h-10 items-center text-sm ${pathname === href ? "font-medium text-brand" : "text-zinc-700"}`}
                               >
                                 {s.label}
                               </Link>
@@ -228,7 +228,7 @@ export function MobileMenu({ categories }: { categories: NavCategory[] }) {
               key={l.href}
               href={l.href}
               aria-current={pathname === l.href ? "page" : undefined}
-              className={`${row} ${pathname === l.href ? "text-emerald-700" : ""}`}
+              className={`${row} ${pathname === l.href ? "text-brand" : ""}`}
             >
               {l.label}
             </Link>
